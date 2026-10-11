@@ -13,6 +13,13 @@ More information (screenshots, commands, permissions) about the plugin can be fo
 Built against [Spigot's API](https://www.spigotmc.org/wiki/buildtools/) (required mc versions are listed on the spigot page above).
 Plugins built against Spigot usually also work with [Paper](https://papermc.io/).
 
+## Building this fork
+
+This fork builds only the Minecraft 26.3 implementation. Install Spigot
+`26.3-R0.1-SNAPSHOT` in your local Maven repository using Spigot BuildTools,
+then run `mvn clean package` from the repository root. The plugin JAR is written
+to `common/target/`.
+
 ## Development Builds
 
 - [Jenkins](https://ci.loohpjames.com/job/InteractiveChat-DiscordSRV-Addon/)
