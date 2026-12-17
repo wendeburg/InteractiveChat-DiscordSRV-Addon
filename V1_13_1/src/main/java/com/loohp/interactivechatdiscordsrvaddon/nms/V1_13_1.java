@@ -741,4 +741,9 @@ public class V1_13_1 extends NMSAddonWrapper {
         return gameProfile.getProperties();
     }
 
+    @Override
+    public boolean shouldSplitTooltipLines(ItemStack itemStack) {
+        return false;
+    }
+
 }

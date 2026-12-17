@@ -46,6 +46,7 @@ public interface TintColorProvider {
         public boolean hasTintColor(int tintIndex) {
             return false;
         }
+
     };
 
     default BufferedImage applyTint(BufferedImage image, int tintIndex) {
@@ -88,6 +89,7 @@ public interface TintColorProvider {
         public boolean hasTintColor(int tintIndex) {
             return tintIndex >= 0 && tintIndex < data.size() && data.get(tintIndex) != null;
         }
+
     }
 
     class DyeTintProvider implements TintColorProvider {
@@ -110,6 +112,7 @@ public interface TintColorProvider {
         public boolean hasTintColor(int tintIndex) {
             return tintIndex >= 0;
         }
+
     }
 
     class SpawnEggTintData implements TintColorProvider {
@@ -139,6 +142,7 @@ public interface TintColorProvider {
         public boolean hasTintColor(int tintIndex) {
             return true;
         }
+
     }
 
 }

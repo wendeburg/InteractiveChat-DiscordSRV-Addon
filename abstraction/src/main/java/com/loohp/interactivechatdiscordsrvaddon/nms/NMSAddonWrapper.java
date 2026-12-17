@@ -241,4 +241,6 @@ public abstract class NMSAddonWrapper {
 
     public abstract PropertyMap getGameProfileProperty(GameProfile gameProfile);
 
+    public abstract boolean shouldSplitTooltipLines(ItemStack itemStack);
+
 }

@@ -555,7 +555,9 @@ public class V26_3 extends NMSAddonWrapper {
 
     @Override
     public boolean shouldSongShowInToolTip(ItemStack disc) {
-        return isJukeboxPlayable(disc);
+        net.minecraft.world.item.ItemStack nmsItemStack = CraftItemStack.asNMSCopy(disc);
+        TooltipDisplay tooltipDisplay = nmsItemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        return nmsItemStack.has(DataComponents.JUKEBOX_PLAYABLE) && tooltipDisplay.shows(DataComponents.JUKEBOX_PLAYABLE);
     }
 
     @Override
@@ -934,6 +936,11 @@ public class V26_3 extends NMSAddonWrapper {
     @Override
     public PropertyMap getGameProfileProperty(GameProfile gameProfile) {
         return gameProfile.properties();
+    }
+
+    @Override
+    public boolean shouldSplitTooltipLines(ItemStack itemStack) {
+        return false;
     }
 
 }

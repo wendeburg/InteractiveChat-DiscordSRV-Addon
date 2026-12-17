@@ -29,6 +29,7 @@ import com.loohp.interactivechat.libs.net.kyori.adventure.key.Key;
 import com.loohp.interactivechat.libs.net.kyori.adventure.text.Component;
 import com.loohp.interactivechat.libs.net.kyori.adventure.text.format.NamedTextColor;
 import com.loohp.interactivechat.libs.net.kyori.adventure.text.format.TextColor;
+import com.loohp.interactivechat.libs.net.kyori.adventure.text.format.TextDecoration;
 import com.loohp.interactivechat.libs.net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import com.loohp.interactivechat.libs.org.apache.commons.lang3.math.Fraction;
 import com.loohp.interactivechat.libs.org.json.simple.JSONArray;
@@ -40,6 +41,7 @@ import com.loohp.interactivechat.objectholders.OfflineICPlayer;
 import com.loohp.interactivechat.objectholders.ValuePairs;
 import com.loohp.interactivechat.objectholders.ValueTrios;
 import com.loohp.interactivechat.utils.ComponentStyling;
+import com.loohp.interactivechat.utils.ComponentModernizing;
 import com.loohp.interactivechat.utils.CustomStringUtils;
 import com.loohp.interactivechat.utils.FilledMapUtils;
 import com.loohp.interactivechat.utils.HTTPRequestUtils;
@@ -155,6 +157,7 @@ public class ImageGeneration {
     public static final Color TABLIST_PLAYER_BACKGROUND = new Color(107, 107, 107);
     public static final TextColor INVENTORY_DEFAULT_FONT_COLOR = TextColor.color(4210752);
     public static final int BOOK_LINE_LIMIT = 230;
+    private static final int ITEM_TOOLTIP_LINE_LIMIT = 170 * 2; // Tooltip text is rendered at twice the vanilla size.
     public static final int BOOK_MAX_LINES = 14;
     public static final Color TOOLTIP_BACKGROUND_COLOR = new Color(-267386864, true);
     public static final Color TOOLTIP_OUTLINE_TOP_COLOR = new Color(1347420415, true);
@@ -1064,6 +1067,44 @@ public class ImageGeneration {
 
     public static BufferedImage getToolTipImage(List<ToolTipComponent<?>> prints, Key customTooltip) {
         return getToolTipImage(prints, false, customTooltip);
+    }
+
+    public static BufferedImage getItemToolTipImage(List<ToolTipComponent<?>> prints, ItemStack item) {
+        if (NMSAddon.getInstance().shouldSplitTooltipLines(item)) {
+            prints = wrapItemToolTipLines(prints);
+        }
+        return getToolTipImage(prints, NMSAddon.getInstance().getCustomTooltipResourceLocation(item));
+    }
+
+    private static List<ToolTipComponent<?>> wrapItemToolTipLines(List<ToolTipComponent<?>> prints) {
+        ResourceManager manager = resourceManager.get();
+        SpecificTranslateFunction translate = translateFunction.get();
+        BufferedImage scratch = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        Map<Key, Map<List<TextDecoration>, Map<String, Integer>>> widths = new HashMap<>();
+        ToIntFunction<CharacterLengthProviderData> measure = data -> widths.computeIfAbsent(data.getFont(), key -> new HashMap<>())
+                .computeIfAbsent(data.getDecorations(), decorations -> new HashMap<>())
+                .computeIfAbsent(data.getCharacter(), character -> {
+                    FontRenderResult result = manager.getFontManager().getFontProviders(data.getFont()).forCharacter(character)
+                            .printCharacter(scratch, character, 0, 0, 16, 0, NamedTextColor.BLACK.value(), data.getDecorations());
+                    return result.getWidth() + result.getSpaceWidth();
+                });
+        List<ToolTipComponent<?>> wrapped = new ArrayList<>();
+        for (ToolTipComponent<?> print : prints) {
+            if (!print.getType().equals(ToolTipType.TEXT)) {
+                wrapped.add(print);
+                continue;
+            }
+            Component component = ComponentStringUtils.resolve(ComponentModernizing.modernize(print.getToolTipComponent(ToolTipType.TEXT)), translate);
+            List<Component> lines = ComponentStringUtils.splitTooltipLines(component, ITEM_TOOLTIP_LINE_LIMIT, 16, measure);
+            if (lines.isEmpty()) {
+                wrapped.add(print);
+            } else {
+                for (Component line : lines) {
+                    wrapped.add(ToolTipComponent.text(line));
+                }
+            }
+        }
+        return wrapped;
     }
 
     public static BufferedImage getToolTipImage(List<ToolTipComponent<?>> prints, boolean allowLineBreaks, Key customTooltip) {

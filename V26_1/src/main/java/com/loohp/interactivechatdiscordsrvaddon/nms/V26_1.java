@@ -97,6 +97,7 @@ import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.component.InstrumentComponent;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
@@ -515,7 +516,9 @@ public class V26_1 extends NMSAddonWrapper {
 
     @Override
     public boolean shouldSongShowInToolTip(ItemStack disc) {
-        return isJukeboxPlayable(disc);
+        net.minecraft.world.item.ItemStack nmsItemStack = CraftItemStack.asNMSCopy(disc);
+        TooltipDisplay tooltipDisplay = nmsItemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        return nmsItemStack.has(DataComponents.JUKEBOX_PLAYABLE) && tooltipDisplay.shows(DataComponents.JUKEBOX_PLAYABLE);
     }
 
     @Override
@@ -894,6 +897,11 @@ public class V26_1 extends NMSAddonWrapper {
     @Override
     public PropertyMap getGameProfileProperty(GameProfile gameProfile) {
         return gameProfile.properties();
+    }
+
+    @Override
+    public boolean shouldSplitTooltipLines(ItemStack itemStack) {
+        return false;
     }
 
 }
