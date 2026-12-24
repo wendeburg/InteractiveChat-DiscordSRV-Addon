@@ -15,10 +15,15 @@ Plugins built against Spigot usually also work with [Paper](https://papermc.io/)
 
 ## Building this fork
 
-This fork builds only the Minecraft 26.3 implementation. Install Spigot
-`26.3-R0.1-SNAPSHOT` in your local Maven repository using Spigot BuildTools,
-then run `mvn clean package` from the repository root. The plugin JAR is written
-to `common/target/`.
+This fork targets Minecraft 26.4.1 only. Use JDK 25 and Spigot BuildTools
+with `--rev 26.4.1` to install Spigot locally. Run `mvn clean install` in the
+InteractiveChat fork first so Maven can resolve `com.loohp:InteractiveChat:2026.1.4.0`.
+Then run `mvn clean package` here. The plugin JAR is written to `common/target/`.
+
+To load CraftEngine items, set `Resources.CraftEngine.ResourcePack` to the ZIP
+filename in `plugins/CraftEngine/generated/`. Leave it empty to disable the hook.
+Set `Resources.CraftEngine.IgnoreDefaultFontOverrides` to `true` to keep the
+vanilla default and uniform fonts while loading custom fonts from that pack.
 
 ## Development Builds
 

@@ -260,6 +260,13 @@ public class V26_2 extends NMSAddonWrapper {
     }
 
     @Override
+    public int getPotionColor(ItemStack potion, int defaultColor) {
+        net.minecraft.world.item.ItemStack nmsItemStack = CraftItemStack.asNMSCopy(potion);
+        PotionContents potionContents = nmsItemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+        return potionContents.getColorOr(defaultColor) & 0xFFFFFF;
+    }
+
+    @Override
     public TextColor getPotionEffectChatColor(PotionEffectType type) {
         MobEffect mobEffectList = CraftPotionEffectType.bukkitToMinecraftHolder(type).value();
         ChatFormatting chatFormat = mobEffectList.getCategory().getTooltipFormatting();
@@ -532,7 +539,9 @@ public class V26_2 extends NMSAddonWrapper {
 
     @Override
     public boolean shouldSongShowInToolTip(ItemStack disc) {
-        return isJukeboxPlayable(disc);
+        net.minecraft.world.item.ItemStack nmsItemStack = CraftItemStack.asNMSCopy(disc);
+        TooltipDisplay tooltipDisplay = nmsItemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        return nmsItemStack.has(DataComponents.JUKEBOX_PLAYABLE) && tooltipDisplay.shows(DataComponents.JUKEBOX_PLAYABLE);
     }
 
     @Override
@@ -911,6 +920,11 @@ public class V26_2 extends NMSAddonWrapper {
     @Override
     public PropertyMap getGameProfileProperty(GameProfile gameProfile) {
         return gameProfile.properties();
+    }
+
+    @Override
+    public boolean shouldSplitTooltipLines(ItemStack itemStack) {
+        return false;
     }
 
 }

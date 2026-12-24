@@ -44,7 +44,6 @@ import com.loohp.interactivechatdiscordsrvaddon.graphics.ImageGeneration;
 import com.loohp.interactivechatdiscordsrvaddon.graphics.ImageUtils;
 import com.loohp.interactivechatdiscordsrvaddon.hooks.imageframe.ImageFrameHook;
 import com.loohp.interactivechatdiscordsrvaddon.listeners.DiscordInteractionEvents;
-import com.loohp.interactivechatdiscordsrvaddon.nms.NMSAddon;
 import com.loohp.interactivechatdiscordsrvaddon.objectholders.DiscordDisplayData;
 import com.loohp.interactivechatdiscordsrvaddon.objectholders.DiscordMessageContent;
 import com.loohp.interactivechatdiscordsrvaddon.objectholders.HoverClickDisplayData;
@@ -182,7 +181,7 @@ public class DiscordContentUtils {
                         }
 
                         if ((forceShow || !discordToolTip.isHideTooltip()) && (forceShow || !discordToolTip.isBaseItem() || InteractiveChatDiscordSrvAddon.plugin.itemUseTooltipImageOnBaseItem)) {
-                            BufferedImage tooltip = ImageGeneration.getToolTipImage(toolTipComponents, NMSAddon.getInstance().getCustomTooltipResourceLocation(item));
+                            BufferedImage tooltip = ImageGeneration.getItemToolTipImage(toolTipComponents, item);
 
                             if (InteractiveChatDiscordSrvAddon.plugin.showMaps) {
                                 if (iData.isFilledMap()) {

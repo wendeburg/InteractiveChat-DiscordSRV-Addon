@@ -684,7 +684,7 @@ public class OutboundToDiscordEvents implements Listener {
 
             DiscordToolTip discordToolTip = DiscordItemStackUtils.getToolTip(item, icPlayer, InteractiveChatDiscordSrvAddon.plugin.showAdvanceDetails);
             if (!discordToolTip.isHideTooltip() &&(!discordToolTip.isBaseItem() || InteractiveChatDiscordSrvAddon.plugin.itemUseTooltipImageOnBaseItem)) {
-                BufferedImage tooltip = ImageGeneration.getToolTipImage(discordToolTip.getComponents(), NMSAddon.getInstance().getCustomTooltipResourceLocation(item));
+                BufferedImage tooltip = ImageGeneration.getItemToolTipImage(discordToolTip.getComponents(), item);
                 byte[] tooltipData = ImageUtils.toArray(tooltip);
                 content.addAttachment("ToolTip.png", tooltipData);
                 content.addImageUrl("attachment://ToolTip.png");

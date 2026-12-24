@@ -47,6 +47,7 @@ import com.loohp.interactivechat.utils.ItemNBTUtils;
 import com.loohp.interactivechat.utils.XMaterialUtils;
 import com.loohp.interactivechatdiscordsrvaddon.resources.fonts.FontProvider;
 import com.loohp.interactivechatdiscordsrvaddon.resources.languages.SpecificTranslateFunction;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
@@ -69,6 +70,82 @@ import java.util.stream.Stream;
 public class ComponentStringUtils {
 
     private static final Pattern ARG_FORMAT = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
+
+    public static List<Component> splitTooltipLines(Component component, int maxWidth, int objectWidth, ToIntFunction<CharacterLengthProviderData> measure) {
+        List<Component> parts = ComponentFlattening.flatten(component).children();
+        StringBuilder text = new StringBuilder();
+        IntList partOffsets = new IntArrayList();
+        IntList advances = new IntArrayList();
+        for (Component part : parts) {
+            partOffsets.add(text.length());
+            if (!(part instanceof TextComponent)) {
+                text.append('\uFFFC');
+                advances.add(objectWidth);
+                continue;
+            }
+            String content = ((TextComponent) part).content();
+            List<TextDecoration> decorations = part.decorations().entrySet().stream().filter(entry -> entry.getValue() == State.TRUE).map(Map.Entry::getKey).collect(Collectors.toList());
+            text.append(content);
+            for (int i = 0; i < content.length(); ) {
+                int codePoint = content.codePointAt(i);
+                String character = new String(Character.toChars(codePoint));
+                advances.add(codePoint == '\n' ? 0 : measure.applyAsInt(new CharacterLengthProviderData(character, part.font(), decorations)));
+                if (character.length() == 2) {
+                    advances.add(0);
+                }
+                i += character.length();
+            }
+        }
+        partOffsets.add(text.length());
+
+        List<Component> lines = new ArrayList<>();
+        int partIndex = 0;
+        for (int start = 0; start < text.length(); ) {
+            int width = 0;
+            int lastSpace = -1;
+            int end = start;
+            boolean hasAdvance = false;
+            while (end < text.length()) {
+                int codePoint = text.codePointAt(end);
+                if (codePoint == '\n') {
+                    break;
+                }
+                if (codePoint == ' ') {
+                    lastSpace = end;
+                }
+                int advance = advances.getInt(end);
+                width += advance;
+                if (hasAdvance && width > maxWidth) {
+                    // A delimiter space can be the break even if the space itself does not fit.
+                    if (lastSpace >= start) {
+                        end = lastSpace;
+                    }
+                    break;
+                }
+                hasAdvance |= advance != 0;
+                end += Character.charCount(codePoint);
+            }
+
+            Component line = Component.empty();
+            while (partIndex < parts.size() && partOffsets.getInt(partIndex + 1) <= start) {
+                partIndex++;
+            }
+            for (int i = partIndex; i < parts.size() && partOffsets.getInt(i) < end; i++) {
+                int from = Math.max(start, partOffsets.getInt(i));
+                int to = Math.min(end, partOffsets.getInt(i + 1));
+                if (from < to) {
+                    Component part = parts.get(i);
+                    line = line.append(part instanceof TextComponent ? ((TextComponent) part).content(text.substring(from, to)) : part);
+                }
+            }
+            lines.add(line);
+            start = end;
+            if (start < text.length() && (text.charAt(start) == ' ' || text.charAt(start) == '\n')) {
+                start++;
+            }
+        }
+        return lines;
+    }
 
     public static List<Component> applyWordWrap(Component component, SpecificTranslateFunction translateFunction, int lineLengthLimit, ToIntFunction<CharacterLengthProviderData> characterLengthProvider) {
         List<Component> result = new ArrayList<>();
@@ -117,6 +194,15 @@ public class ComponentStringUtils {
                                     String c = new String(Character.toChars(section.codePointAt(i)));
                                     i += c.length();
                                     int currentCharLength = characterLengthProvider.applyAsInt(new CharacterLengthProviderData(c, font, decorations));
+                                    if (sb.length() == 0 && currentCharLength > lineLengthLimit) {
+                                        result.add(textComponent.content(c));
+                                        section = section.substring(i);
+                                        length -= currentCharLength;
+                                        currentLine = textComponent.content(section);
+                                        nullCurrentLine = section.isEmpty();
+                                        x = nullCurrentLine ? 0 : length;
+                                        break;
+                                    }
                                     subLength += currentCharLength;
                                     if (subLength > lineLengthLimit) {
                                         result.add(textComponent.content(sb.toString()));

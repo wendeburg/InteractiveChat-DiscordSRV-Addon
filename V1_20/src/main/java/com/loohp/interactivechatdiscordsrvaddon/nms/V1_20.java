@@ -312,6 +312,12 @@ public class V1_20 extends NMSAddonWrapper {
     }
 
     @Override
+    public int getPotionColor(ItemStack potion, int defaultColor) {
+        net.minecraft.world.item.ItemStack nmsItemStack = CraftItemStack.asNMSCopy(potion);
+        return PotionUtil.c(nmsItemStack) & 0xFFFFFF;
+    }
+
+    @Override
     public TextColor getPotionEffectChatColor(PotionEffectType type) {
         MobEffectList mobEffectList = ((CraftPotionEffectType) type).getHandle();
         EnumChatFormat chatFormat = mobEffectList.f().a();
@@ -816,6 +822,11 @@ public class V1_20 extends NMSAddonWrapper {
     @Override
     public PropertyMap getGameProfileProperty(GameProfile gameProfile) {
         return gameProfile.getProperties();
+    }
+
+    @Override
+    public boolean shouldSplitTooltipLines(ItemStack itemStack) {
+        return false;
     }
 
 }

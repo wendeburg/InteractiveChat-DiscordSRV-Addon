@@ -40,6 +40,7 @@ import com.loohp.interactivechatdiscordsrvaddon.utils.ResourcePackInfoUtils;
 import com.loohp.interactivechatdiscordsrvaddon.utils.TranslationKeyUtils;
 import com.loohp.interactivechatdiscordsrvaddon.wrappers.GraphicsToPacketMapWrapper;
 import net.md_5.bungee.api.ChatColor;
+import net.md_5.bungee.api.chat.TranslatableComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -198,7 +199,19 @@ public class Commands implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        sender.sendMessage(ChatColorUtils.translateAlternateColorCodes('&', Bukkit.spigot().getConfig().getString("messages.unknown-command")));
+        String unknownCommandMessage;
+        try {
+            unknownCommandMessage = Bukkit.spigot().getConfig().getString("messages.unknown-command");
+        } catch (NoSuchMethodError e) {
+            unknownCommandMessage = null;
+        }
+        if (unknownCommandMessage == null) {
+            TranslatableComponent message = new TranslatableComponent("command.unknown.command");
+            message.setColor(ChatColor.RED);
+            sender.spigot().sendMessage(message);
+        } else {
+            sender.sendMessage(ChatColorUtils.translateAlternateColorCodes('&', unknownCommandMessage));
+        }
         return true;
     }
 
