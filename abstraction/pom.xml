@@ -34,12 +34,22 @@
 
     <repositories>
         <repository>
+            <id>minecraft-libraries</id>
+            <url>https://libraries.minecraft.net/</url>
+        </repository>
+        <repository>
             <id>jitpack.io</id>
             <url>https://jitpack.io</url>
         </repository>
     </repositories>
 
     <dependencies>
+        <dependency>
+            <groupId>com.mojang</groupId>
+            <artifactId>authlib</artifactId>
+            <version>10.0.77</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>com.loohp</groupId>
             <artifactId>BlockModelRenderer</artifactId>
